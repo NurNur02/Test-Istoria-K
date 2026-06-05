@@ -1,0 +1,1192 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Тест по истории Казахстана и музеям</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: linear-gradient(135deg, #DCD6CD 0%, #E5DDD2 100%);
+            font-family: 'Palatino Linotype', 'Book Antiqua', Palatino, Georgia, serif;
+            line-height: 1.6;
+            color: #3A3530;
+            min-height: 100vh;
+        }
+
+        .app-root {
+            width: 100%;
+            min-height: 100vh;
+            background: #F2EFE9;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .quiz-header {
+            background: #1C1A17;
+            padding: 16px 24px;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+            border-bottom: 1px solid #2C2924;
+        }
+
+        .header-row {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            max-width: 1400px;
+            margin: 0 auto;
+            width: 100%;
+        }
+
+        .header-title {
+            color: #F0EAE0;
+            font-size: 18px;
+            font-weight: bold;
+            letter-spacing: 1.2px;
+        }
+
+        .header-score {
+            color: #D4AF37;
+            font-size: 14px;
+            font-weight: bold;
+            margin-left: auto;
+            letter-spacing: 0.5px;
+        }
+
+        .quiz-container {
+            flex: 1;
+            padding: 24px;
+            max-width: 1000px;
+            margin: 0 auto;
+            width: 100%;
+        }
+
+        .start-screen {
+            background: #fff;
+            border-radius: 14px;
+            padding: 40px 32px;
+            text-align: center;
+            border: 1px solid #DDD8CF;
+            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.08);
+        }
+
+        .start-screen h1 {
+            color: #1C1A17;
+            font-size: 32px;
+            margin-bottom: 16px;
+            letter-spacing: 0.5px;
+        }
+
+        .start-screen p {
+            color: #6B6560;
+            font-size: 16px;
+            margin-bottom: 32px;
+            line-height: 1.8;
+        }
+
+        .mode-selection {
+            margin-bottom: 32px;
+        }
+
+        .mode-title {
+            color: #1C1A17;
+            font-size: 18px;
+            font-weight: bold;
+            margin-bottom: 16px;
+            text-align: left;
+        }
+
+        .mode-buttons {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 12px;
+        }
+
+        @media (min-width: 768px) {
+            .mode-buttons {
+                grid-template-columns: 1fr 1fr;
+            }
+        }
+
+        .mode-button {
+            background: #F5EDE4;
+            border: 2px solid #DDD8CF;
+            border-radius: 10px;
+            padding: 20px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            text-align: left;
+            font-family: inherit;
+        }
+
+        .mode-button:hover {
+            background: #EEDFD3;
+            border-color: #8B4513;
+            transform: translateY(-2px);
+        }
+
+        .mode-button.selected {
+            background: #8B4513;
+            color: #F0EAE0;
+            border-color: #8B4513;
+        }
+
+        .mode-button.selected .mode-label,
+        .mode-button.selected .mode-desc {
+            color: #F0EAE0;
+        }
+
+        .mode-label {
+            font-size: 16px;
+            font-weight: bold;
+            color: #1C1A17;
+            margin-bottom: 4px;
+        }
+
+        .mode-desc {
+            font-size: 13px;
+            color: #6B6560;
+        }
+
+        .category-selection {
+            margin-bottom: 32px;
+            display: none;
+        }
+
+        .category-selection.active {
+            display: block;
+        }
+
+        .category-title {
+            color: #1C1A17;
+            font-size: 18px;
+            font-weight: bold;
+            margin-bottom: 16px;
+        }
+
+        .category-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 12px;
+        }
+
+        .category-button {
+            background: #F5EDE4;
+            border: 2px solid #DDD8CF;
+            border-radius: 10px;
+            padding: 16px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            text-align: center;
+            font-family: inherit;
+            font-weight: bold;
+            color: #1C1A17;
+        }
+
+        .category-button:hover {
+            background: #EEDFD3;
+            border-color: #8B4513;
+            transform: translateY(-2px);
+        }
+
+        .category-button.selected {
+            background: #8B4513;
+            color: #F0EAE0;
+            border-color: #8B4513;
+        }
+
+        .start-button {
+            background: #1C1A17;
+            color: #F0EAE0;
+            padding: 16px 40px;
+            border: none;
+            border-radius: 10px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            letter-spacing: 0.5px;
+            transition: all 0.2s ease;
+            text-transform: uppercase;
+            width: 100%;
+        }
+
+        .start-button:hover:not(:disabled) {
+            background: #3a2e28;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+        }
+
+        .start-button:disabled {
+            background: #ccc;
+            color: #999;
+            cursor: not-allowed;
+        }
+
+        .start-button:active:not(:disabled) {
+            transform: scale(0.98);
+        }
+
+        .quiz-screen {
+            display: none;
+        }
+
+        .quiz-screen.active {
+            display: flex;
+            flex-direction: column;
+            gap: 24px;
+        }
+
+        .progress-section {
+            background: #fff;
+            border-radius: 12px;
+            padding: 20px;
+            border: 1px solid #DDD8CF;
+        }
+
+        .progress-header {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 12px;
+            font-size: 13px;
+            color: #6B6560;
+            font-weight: bold;
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 8px;
+            background: #E8E0D4;
+            border-radius: 4px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #8B4513, #D4AF37);
+            transition: width 0.3s ease;
+            border-radius: 4px;
+        }
+
+        .question-card {
+            background: #fff;
+            border-radius: 14px;
+            padding: 32px;
+            border: 1px solid #DDD8CF;
+            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.08);
+        }
+
+        .question-number {
+            color: #8B4513;
+            font-size: 12px;
+            font-weight: bold;
+            letter-spacing: 0.8px;
+            text-transform: uppercase;
+            margin-bottom: 12px;
+        }
+
+        .question-text {
+            color: #1C1A17;
+            font-size: 18px;
+            font-weight: bold;
+            margin-bottom: 24px;
+            line-height: 1.5;
+        }
+
+        .answers-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 12px;
+        }
+
+        @media (min-width: 768px) {
+            .answers-grid {
+                grid-template-columns: 1fr 1fr;
+            }
+        }
+
+        .answer-button {
+            background: #F5EDE4;
+            border: 2px solid #DDD8CF;
+            border-radius: 10px;
+            padding: 16px;
+            text-align: left;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            font-size: 14px;
+            color: #3A3530;
+            font-family: inherit;
+            font-weight: 500;
+            line-height: 1.5;
+        }
+
+        .answer-button:hover:not(:disabled) {
+            background: #EEDFD3;
+            border-color: #8B4513;
+            transform: translateX(4px);
+        }
+
+        .answer-button:active:not(:disabled) {
+            transform: scale(0.98);
+        }
+
+        .answer-button.selected {
+            background: #8B4513;
+            color: #F0EAE0;
+            border-color: #8B4513;
+        }
+
+        .answer-button.correct {
+            background: #4CAF50;
+            color: #fff;
+            border-color: #4CAF50;
+        }
+
+        .answer-button.incorrect {
+            background: #f44336;
+            color: #fff;
+            border-color: #f44336;
+        }
+
+        .answer-button:disabled {
+            cursor: not-allowed;
+        }
+
+        .quiz-controls {
+            display: flex;
+            gap: 12px;
+            margin-top: 24px;
+        }
+
+        .quiz-controls button {
+            flex: 1;
+            padding: 14px;
+            border: none;
+            border-radius: 10px;
+            font-size: 14px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            font-family: inherit;
+        }
+
+        .next-button {
+            background: #1C1A17;
+            color: #F0EAE0;
+        }
+
+        .next-button:hover:not(:disabled) {
+            background: #3a2e28;
+            transform: translateY(-2px);
+        }
+
+        .next-button:disabled {
+            background: #ccc;
+            color: #999;
+            cursor: not-allowed;
+        }
+
+        .results-screen {
+            display: none;
+        }
+
+        .results-screen.active {
+            display: block;
+        }
+
+        .results-card {
+            background: #fff;
+            border-radius: 14px;
+            padding: 40px 32px;
+            text-align: center;
+            border: 1px solid #DDD8CF;
+            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.08);
+        }
+
+        .results-title {
+            color: #1C1A17;
+            font-size: 28px;
+            font-weight: bold;
+            margin-bottom: 24px;
+        }
+
+        .score-display {
+            background: linear-gradient(135deg, #8B4513, #D4AF37);
+            color: #fff;
+            border-radius: 12px;
+            padding: 32px;
+            margin-bottom: 32px;
+            text-align: center;
+        }
+
+        .score-number {
+            font-size: 48px;
+            font-weight: bold;
+            margin-bottom: 8px;
+        }
+
+        .score-label {
+            font-size: 16px;
+            opacity: 0.9;
+        }
+
+        .results-stats {
+            background: #F5EDE4;
+            border-radius: 10px;
+            padding: 24px;
+            margin-bottom: 32px;
+            text-align: left;
+        }
+
+        .stat-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 12px 0;
+            border-bottom: 1px solid #DDD8CF;
+            color: #3A3530;
+            font-size: 14px;
+        }
+
+        .stat-row:last-child {
+            border-bottom: none;
+        }
+
+        .stat-label {
+            font-weight: bold;
+        }
+
+        .stat-value {
+            color: #8B4513;
+            font-weight: bold;
+        }
+
+        .results-message {
+            color: #6B6560;
+            font-size: 16px;
+            margin-bottom: 32px;
+            line-height: 1.8;
+        }
+
+        .results-buttons {
+            display: flex;
+            gap: 12px;
+            flex-direction: column;
+        }
+
+        @media (min-width: 768px) {
+            .results-buttons {
+                flex-direction: row;
+            }
+        }
+
+        .results-buttons button {
+            flex: 1;
+            padding: 14px;
+            border: none;
+            border-radius: 10px;
+            font-size: 14px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            font-family: inherit;
+        }
+
+        .restart-button {
+            background: #1C1A17;
+            color: #F0EAE0;
+        }
+
+        .restart-button:hover {
+            background: #3a2e28;
+            transform: translateY(-2px);
+        }
+
+        .save-button {
+            background: #8B4513;
+            color: #F0EAE0;
+        }
+
+        .save-button:hover:not(:disabled) {
+            background: #6B3410;
+            transform: translateY(-2px);
+        }
+
+        .analysis-button {
+            background: #4CAF50;
+            color: #fff;
+        }
+
+        .analysis-button:hover {
+            background: #45a049;
+            transform: translateY(-2px);
+        }
+
+        .save-button:disabled {
+            background: #ccc;
+            color: #999;
+            cursor: not-allowed;
+        }
+
+        .analysis-screen {
+            display: none;
+        }
+
+        .analysis-screen.active {
+            display: block;
+        }
+
+        .analysis-title {
+            color: #1C1A17;
+            font-size: 28px;
+            font-weight: bold;
+            margin-bottom: 24px;
+            text-align: center;
+        }
+
+        .error-item {
+            background: #fff;
+            border-radius: 12px;
+            padding: 24px;
+            margin-bottom: 16px;
+            border-left: 4px solid #f44336;
+            border: 1px solid #DDD8CF;
+            border-left: 4px solid #f44336;
+        }
+
+        .error-item.correct {
+            border-left-color: #4CAF50;
+        }
+
+        .error-question {
+            color: #1C1A17;
+            font-size: 16px;
+            font-weight: bold;
+            margin-bottom: 12px;
+        }
+
+        .error-category {
+            display: inline-block;
+            background: #F5EDE4;
+            color: #8B4513;
+            padding: 4px 12px;
+            border-radius: 6px;
+            font-size: 12px;
+            font-weight: bold;
+            margin-bottom: 12px;
+        }
+
+        .error-details {
+            font-size: 14px;
+            color: #6B6560;
+            line-height: 1.6;
+        }
+
+        .error-answer {
+            background: #f5f5f5;
+            padding: 12px;
+            border-radius: 6px;
+            margin-top: 8px;
+            border-left: 3px solid #f44336;
+        }
+
+        .error-answer.correct {
+            background: #f1f8f4;
+            border-left-color: #4CAF50;
+        }
+
+        .error-label {
+            font-weight: bold;
+            color: #1C1A17;
+            margin-bottom: 4px;
+        }
+
+        .analysis-controls {
+            display: flex;
+            gap: 12px;
+            margin-top: 24px;
+            justify-content: center;
+        }
+
+        .analysis-controls button {
+            padding: 12px 24px;
+            border: none;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            font-family: inherit;
+        }
+
+        .back-button {
+            background: #8B4513;
+            color: #F0EAE0;
+        }
+
+        .back-button:hover {
+            background: #6B3410;
+            transform: translateY(-2px);
+        }
+
+        @media (max-width: 640px) {
+            .quiz-container {
+                padding: 16px;
+            }
+
+            .quiz-header {
+                padding: 12px 16px;
+            }
+
+            .header-title {
+                font-size: 16px;
+                letter-spacing: 0.8px;
+            }
+
+            .header-score {
+                font-size: 12px;
+            }
+
+            .start-screen {
+                padding: 24px 16px;
+            }
+
+            .start-screen h1 {
+                font-size: 24px;
+            }
+
+            .start-screen p {
+                font-size: 14px;
+            }
+
+            .question-card {
+                padding: 20px;
+            }
+
+            .question-text {
+                font-size: 16px;
+            }
+
+            .answer-button {
+                padding: 12px;
+                font-size: 13px;
+            }
+
+            .results-card {
+                padding: 24px 16px;
+            }
+
+            .results-title {
+                font-size: 22px;
+            }
+
+            .score-number {
+                font-size: 36px;
+            }
+
+            .results-buttons {
+                flex-direction: column;
+            }
+
+            .category-grid {
+                grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+            }
+
+            .mode-buttons {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+<div class="app-root">
+    <div class="quiz-header">
+        <div class="header-row">
+            <div class="header-title">📚 ТЕСТ ПО ИСТОРИИ КАЗАХСТАНА</div>
+            <div class="header-score" id="headerScore" style="display:none;">Баллы: <span id="scoreValue">0</span></div>
+        </div>
+    </div>
+
+    <div class="quiz-container">
+        <div id="startScreen" class="start-screen">
+            <h1>Тест по истории Казахстана и музеям</h1>
+            <p>Проверьте ваши знания об истории Казахстана, великих ханах, сакской эпохе и экспонатах музеев.</p>
+            
+            <div class="mode-selection">
+                <div class="mode-title">Выберите режим тестирования:</div>
+                <div class="mode-buttons">
+                    <button class="mode-button selected" onclick="selectMode('mixed')">
+                        <div class="mode-label">🎲 Вперемешку</div>
+                        <div class="mode-desc">Вопросы из всех тем в случайном порядке</div>
+                    </button>
+                    <button class="mode-button" onclick="selectMode('category')">
+                        <div class="mode-label">📖 По категориям</div>
+                        <div class="mode-desc">Выберите конкретную тему для изучения</div>
+                    </button>
+                </div>
+            </div>
+
+            <div id="categorySelection" class="category-selection">
+                <div class="category-title">Выберите категорию:</div>
+                <div class="category-grid">
+                    <button class="category-button" onclick="toggleCategory('История')">История</button>
+                    <button class="category-button" onclick="toggleCategory('Саки')">Саки</button>
+                    <button class="category-button" onclick="toggleCategory('Бронзовый век')">Бронзовый век</button>
+                    <button class="category-button" onclick="toggleCategory('Каменный век')">Каменный век</button>
+                    <button class="category-button" onclick="toggleCategory('Музеи')">Музеи</button>
+                    <button class="category-button" onclick="toggleCategory('Экспонаты')">Экспонаты</button>
+                </div>
+            </div>
+
+            <button class="start-button" id="startBtn" onclick="startQuiz()">Начать тест</button>
+        </div>
+
+        <div id="quizScreen" class="quiz-screen">
+            <div class="progress-section">
+                <div class="progress-header">
+                    <span>Вопрос <span id="currentQuestion">1</span> из <span id="totalQuestions">10</span></span>
+                    <span id="progressPercent">0%</span>
+                </div>
+                <div class="progress-bar">
+                    <div class="progress-fill" id="progressFill" style="width: 0%"></div>
+                </div>
+            </div>
+
+            <div class="question-card">
+                <div class="question-number" id="questionCategory">История</div>
+                <div class="question-text" id="questionText">Загрузка вопроса...</div>
+                
+                <div class="answers-grid" id="answersGrid">
+                </div>
+
+                <div class="quiz-controls">
+                    <button class="next-button" id="nextButton" onclick="nextQuestion()" disabled>Далее →</button>
+                </div>
+            </div>
+        </div>
+
+        <div id="resultsScreen" class="results-screen">
+            <div class="results-card">
+                <div class="results-title">Тест завершён! 🎉</div>
+                
+                <div class="score-display">
+                    <div class="score-number" id="finalScore">0</div>
+                    <div class="score-label">из 100 баллов</div>
+                </div>
+
+                <div class="results-stats">
+                    <div class="stat-row">
+                        <span class="stat-label">Правильных ответов:</span>
+                        <span class="stat-value"><span id="correctAnswers">0</span>/<span id="totalAnswered">0</span></span>
+                    </div>
+                    <div class="stat-row">
+                        <span class="stat-label">Процент правильных:</span>
+                        <span class="stat-value"><span id="percentCorrect">0</span>%</span>
+                    </div>
+                    <div class="stat-row">
+                        <span class="stat-label">Статус:</span>
+                        <span class="stat-value" id="resultStatus">Хорошо</span>
+                    </div>
+                </div>
+
+                <div class="results-message" id="resultMessage">
+                    Спасибо за прохождение теста!
+                </div>
+
+                <div class="results-buttons">
+                    <button class="restart-button" onclick="restartQuiz()">Пройти ещё раз</button>
+                    <button class="analysis-button" onclick="showAnalysis()">📊 Работа над ошибками</button>
+                    <button class="save-button" id="saveButton" onclick="saveResult()">💾 Сохранить результат</button>
+                </div>
+            </div>
+        </div>
+
+        <div id="analysisScreen" class="analysis-screen">
+            <div class="analysis-title">📊 Анализ ошибок</div>
+            <div id="errorsList"></div>
+            <div class="analysis-controls">
+                <button class="back-button" onclick="backToResults()">← Назад к результатам</button>
+                <button class="restart-button" onclick="restartQuiz()">Пройти ещё раз</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    const questions = [
+        { category: "История", text: "В каком веке образовалось Казахское ханство?", answers: ["XV век", "XVI век", "XVII век", "XVIII век"], correct: 0, explanation: "Казахское ханство образовалось в XV веке (1465 г.), когда Керей хан и Жанибек хан основали государство." },
+        { category: "История", text: "Кто был первым ханом Казахского ханства?", answers: ["Абулхаир хан", "Керей хан", "Жанибек хан", "Касым хан"], correct: 1, explanation: "Керей хан был одним из первых ханов Казахского ханства, основанного вместе с Жанибеком ханом." },
+        { category: "История", text: "Какой казахский хан известен как 'Абылай хан'?", answers: ["Касым хан", "Абылай хан", "Нуралы хан", "Батыр хан"], correct: 1, explanation: "Абылай хан (1711-1781) - один из самых известных казахских ханов, известный своей политической мудростью." },
+        { category: "История", text: "В каком году был подписан договор о присоединении Казахстана к России?", answers: ["1731", "1741", "1751", "1761"], correct: 0, explanation: "В 1731 году младший жуз казахов присоединился к Российской империи под руководством Абулхаира." },
+        { category: "История", text: "Какой город был столицей Казахского ханства?", answers: ["Туркестан", "Сыгнак", "Сарайшык", "Отрар"], correct: 0, explanation: "Туркестан был одной из главных столиц Казахского ханства, особенно при Касыме хане." },
+        { category: "История", text: "Кто возглавил восстание против колониальной политики России?", answers: ["Махамбет Утемисов", "Исатай Тайманов", "Жанибек хан", "Касым хан"], correct: 1, explanation: "Исатай Тайманов вместе с Махамбетом Утемисовым возглавили восстание в 1836-1838 годах." },
+        { category: "История", text: "В каком году произошло восстание Жанибека и Касыма?", answers: ["1797", "1807", "1817", "1827"], correct: 1, explanation: "Восстание произошло в 1807 году против Букеевской орды и русской администрации." },
+        { category: "История", text: "Какой казахский батыр известен своей борьбой против джунгар?", answers: ["Богенбай батыр", "Кабанбай батыр", "Сарыбай батыр", "Жанибек батыр"], correct: 1, explanation: "Кабанбай батыр был известным полководцем, боровшимся против джунгарского нашествия в XVIII веке." },
+        { category: "История", text: "Сколько жузов было в Казахском ханстве?", answers: ["2", "3", "4", "5"], correct: 1, explanation: "Казахское ханство было разделено на три жуза: Старший, Средний и Младший." },
+        { category: "История", text: "Какой жуз считался самым мощным?", answers: ["Старший жуз", "Средний жуз", "Младший жуз", "Западный жуз"], correct: 0, explanation: "Старший жуз был самым мощным и многочисленным жузом Казахского ханства." },
+        { category: "История", text: "В каком году была провозглашена независимость Казахстана?", answers: ["1989", "1990", "1991", "1992"], correct: 2, explanation: "Независимость Казахской ССР была провозглашена 16 декабря 1991 года." },
+        { category: "История", text: "Кто был первым президентом независимого Казахстана?", answers: ["Нурсултан Назарбаев", "Касым-Жомарт Токаев", "Жаксыбек Кулекеев", "Серикболсын Абдилдин"], correct: 0, explanation: "Нурсултан Назарбаев был первым президентом независимого Казахстана с 1991 по 2019 год." },
+        { category: "История", text: "Какой город был первой столицей независимого Казахстана?", answers: ["Алматы", "Астана", "Кызылорда", "Актау"], correct: 0, explanation: "Алматы была первой столицей независимого Казахстана до переноса в Астану в 1997 году." },
+        { category: "История", text: "В каком году столица была перенесена в Астану?", answers: ["1997", "1998", "1999", "2000"], correct: 0, explanation: "Столица была перенесена в Астану (ныне Нур-Султан) в 1997 году." },
+        { category: "История", text: "Какой казахский хан известен как 'Касым хан Жанибека'?", answers: ["Касым хан", "Жанибек хан", "Абулхаир хан", "Нуралы хан"], correct: 0, explanation: "Касым хан (1445-1518) был сыном Жанибека хана и одним из самых влиятельных ханов Казахского ханства." },
+        { category: "История", text: "Сколько лет правил Абылай хан?", answers: ["30 лет", "40 лет", "50 лет", "60 лет"], correct: 1, explanation: "Абылай хан правил около 40 лет, с 1741 по 1781 год." },
+        { category: "История", text: "Какой город был центром торговли на Шёлковом пути?", answers: ["Туркестан", "Отрар", "Сыгнак", "Сарайшык"], correct: 1, explanation: "Отрар был важным торговым центром на Шёлковом пути в средневековый период." },
+        { category: "История", text: "В каком веке произошло вторжение джунгар в Казахстан?", answers: ["XVI век", "XVII век", "XVIII век", "XIX век"], correct: 2, explanation: "Джунгарское вторжение произошло в XVIII веке, особенно в период 1710-1755 годов." },
+        { category: "История", text: "Какой казахский батыр известен как 'Батыр Сарыбай'?", answers: ["Сарыбай батыр", "Богенбай батыр", "Кабанбай батыр", "Жанибек батыр"], correct: 0, explanation: "Сарыбай батыр был известным полководцем среднего жуза в XVIII веке." },
+        { category: "История", text: "Сколько ханов правило в Казахском ханстве?", answers: ["10", "15", "20", "25"], correct: 2, explanation: "В Казахском ханстве правило более 20 ханов на протяжении его истории." },
+
+        { category: "Саки", text: "В каком веке существовала сакская эпоха?", answers: ["VIII-III вв. до н.э.", "VI-II вв. до н.э.", "IV-I вв. до н.э.", "II-V вв. н.э."], correct: 1, explanation: "Сакская эпоха существовала в VI-II веках до н.э., это был период расцвета сакской культуры." },
+        { category: "Саки", text: "Кто был самым известным сакским царём?", answers: ["Томирис", "Спаргапис", "Кир II", "Дарий I"], correct: 0, explanation: "Томирис была царицей массагетов и саков, известной своей борьбой против персидского царя Кира II." },
+        { category: "Саки", text: "Какой артефакт является символом Казахстана?", answers: ["Золотой олень", "Золотой человек", "Золотая маска", "Золотой меч"], correct: 1, explanation: "Золотой человек - главный символ Казахстана, найденный в Иссыкском кургане." },
+        { category: "Саки", text: "Где был найден 'Золотой человек'?", answers: ["Иссыкский курган", "Бесшатыр", "Шиликты", "Аральтобе"], correct: 0, explanation: "Золотой человек был найден в Иссыкском кургане в восточном Казахстане в 1970 году." },
+        { category: "Саки", text: "В каком году был найден 'Золотой человек'?", answers: ["1969", "1970", "1971", "1972"], correct: 1, explanation: "Золотой человек был найден в 1970 году при раскопках Иссыкского кургана." },
+        { category: "Саки", text: "Сколько золотых изделий было найдено в Иссыкском кургане?", answers: ["2000", "3000", "4000", "5000"], correct: 2, explanation: "В Иссыкском кургане было найдено более 4000 золотых изделий и украшений." },
+        { category: "Саки", text: "Какой стиль искусства развивался у саков?", answers: ["Геометрический стиль", "Звериный стиль", "Абстрактный стиль", "Реалистический стиль"], correct: 1, explanation: "Звериный стиль был характерен для сакского искусства, изображавшего животных и мифических существ." },
+        { category: "Саки", text: "Какое оружие было характерно для саков?", answers: ["Меч", "Копьё", "Лук", "Топор"], correct: 2, explanation: "Лук был основным оружием саков, они были известны как искусные лучники." },
+        { category: "Саки", text: "Какой греческий историк писал о саках?", answers: ["Геродот", "Фукидид", "Ксенофонт", "Полибий"], correct: 0, explanation: "Геродот писал о саках в своих трудах, называя их скифами и описывая их образ жизни." },
+        { category: "Саки", text: "Какой персидский царь вёл войны с саками?", answers: ["Кир II", "Дарий I", "Ксеркс I", "Артаксеркс I"], correct: 1, explanation: "Дарий I вёл войны с саками и даже был убит в одной из этих войн по некоторым источникам." },
+        { category: "Саки", text: "Какой курган считается самым крупным сакским захоронением?", answers: ["Иссык", "Бесшатыр", "Шиликты", "Аральтобе"], correct: 1, explanation: "Бесшатыр - это группа крупных курганов, считающихся самыми большими сакскими захоронениями." },
+        { category: "Саки", text: "Сколько курганов находится в Бесшатыре?", answers: ["10", "20", "30", "40"], correct: 2, explanation: "В Бесшатыре находится более 30 крупных курганов, датируемых сакским периодом." },
+        { category: "Саки", text: "Какой материал использовался для украшений саков?", answers: ["Серебро", "Золото", "Бронза", "Медь"], correct: 1, explanation: "Золото было основным материалом для украшений саков, что свидетельствует об их богатстве." },
+        { category: "Саки", text: "Какой город был центром сакской культуры?", answers: ["Туркестан", "Семиречье", "Отрар", "Сыгнак"], correct: 1, explanation: "Семиречье (Жетысу) было центром сакской культуры в древности." },
+        { category: "Саки", text: "Какой артефакт изображает летящего оленя?", answers: ["Золотой человек", "Золотой олень", "Золотая маска", "Золотое зеркало"], correct: 1, explanation: "Золотой олень - это знаменитый артефакт из Иссыкского кургана, символизирующий полёт и свободу." },
+
+        { category: "Бронзовый век", text: "В каком веке был бронзовый век?", answers: ["3000-1200 до н.э.", "2000-800 до н.э.", "1500-500 до н.э.", "1000-300 до н.э."], correct: 1, explanation: "Бронзовый век в Казахстане датируется примерно 2000-800 годами до н.э." },
+        { category: "Бронзовый век", text: "Какая культура была характерна для бронзового века Казахстана?", answers: ["Ботайская", "Андроновская", "Синташтинская", "Бегазы-дандыбаевская"], correct: 1, explanation: "Андроновская культура была одной из главных культур бронзового века в Казахстане." },
+        { category: "Бронзовый век", text: "Где была найдена древнейшая колесница?", answers: ["Синташта", "Андронов", "Бегазы", "Тасмола"], correct: 0, explanation: "В Синташте (на границе Казахстана и России) были найдены древнейшие колесницы, датируемые XVI веком до н.э." },
+        { category: "Бронзовый век", text: "Сколько спиц было в колеснице Синташты?", answers: ["4", "6", "8", "10"], correct: 2, explanation: "В колеснице Синташты было 8 спиц, что было инновацией для того времени." },
+        { category: "Бронзовый век", text: "Какой металл был основным в бронзовом веке?", answers: ["Железо", "Медь и олово", "Серебро", "Золото"], correct: 1, explanation: "Бронза - сплав меди и олова - была основным материалом для изготовления инструментов и оружия." },
+        { category: "Бронзовый век", text: "Какой город был центром медного производства?", answers: ["Жезказган", "Отрар", "Туркестан", "Сыгнак"], correct: 0, explanation: "Жезказган был крупным центром добычи и обработки меди в бронзовом веке." },
+        { category: "Бронзовый век", text: "Какой артефакт изображает керамику андроновской культуры?", answers: ["Сосуд с геометрическим орнаментом", "Статуэтка животного", "Золотая маска", "Бронзовый котёл"], correct: 0, explanation: "Керамика андроновской культуры характеризуется геометрическим орнаментом и специфической формой." },
+        { category: "Бронзовый век", text: "Какой инструмент использовался для обработки металла?", answers: ["Молоток", "Наковальня", "Кузнечные клещи", "Все вышеперечисленные"], correct: 3, explanation: "Для обработки металла использовались молотки, наковальни и кузнечные клещи." },
+        { category: "Бронзовый век", text: "Какой артефакт был найден в могильнике Бегазы?", answers: ["Керамика", "Украшения", "Кости животных", "Все вышеперечисленные"], correct: 3, explanation: "В могильнике Бегазы были найдены керамика, украшения, кости животных и другие артефакты." },
+        { category: "Бронзовый век", text: "Какой артефакт изображает бронзовый кинжал?", answers: ["Литой кинжал с перекрестьем", "Железный меч", "Каменный топор", "Костяной гарпун"], correct: 0, explanation: "Бронзовые кинжалы с перекрестьем были характерным оружием бронзового века." },
+        { category: "Бронзовый век", text: "Какой артефакт был найден в Тасмоле?", answers: ["Глиняная модель повозки", "Золотые украшения", "Бронзовый котёл", "Керамический сосуд"], correct: 0, explanation: "В Тасмоле была найдена глиняная модель повозки, что свидетельствует о развитии транспорта." },
+        { category: "Бронзовый век", text: "Какой артефакт изображает золотые серьги?", answers: ["Спиральные золотые серьги", "Калачевидные серьги", "Серьги с гранатом", "Серьги с жемчугом"], correct: 0, explanation: "Спиральные золотые серьги были популярны в бронзовом веке и свидетельствуют о мастерстве ювелиров." },
+        { category: "Бронзовый век", text: "Какой артефакт был найден в Дандыбае?", answers: ["Бронзовый котёл", "Золотые украшения", "Керамический сосуд", "Каменная стела"], correct: 0, explanation: "В Дандыбае были найдены бронзовые котлы и другие предметы быта бронзового века." },
+        { category: "Бронзовый век", text: "Какой артефакт изображает каменную форму для отливки?", answers: ["Двустворчатая форма из песчаника", "Каменный молоток", "Каменный нож", "Каменная наковальня"], correct: 0, explanation: "Двустворчатые формы из песчаника использовались для отливки бронзовых изделий." },
+        { category: "Бронзовый век", text: "Какой артефакт был найден в Синташте?", answers: ["Колесница", "Золотые украшения", "Керамический сосуд", "Бронзовый котёл"], correct: 0, explanation: "В Синташте была найдена древнейшая колесница, датируемая XVI веком до н.э." },
+
+        { category: "Каменный век", text: "В каком веке был каменный век?", answers: ["2 млн - 3000 до н.э.", "1 млн - 5000 до н.э.", "500 тыс. - 10000 до н.э.", "100 тыс. - 3000 до н.э."], correct: 0, explanation: "Каменный век длился примерно 2 миллиона лет - от 3000 до н.э." },
+        { category: "Каменный век", text: "Какой артефакт был найден в Батпаке?", answers: ["Кремнёвый скребок", "Каменный топор", "Костяной гарпун", "Глиняная фигурка"], correct: 0, explanation: "В Батпаке были найдены кремнёвые скребки, используемые для обработки шкур." },
+        { category: "Каменный век", text: "Какой артефакт был найден в Ачисае?", answers: ["Каменный нож", "Кремнёвый скребок", "Костяной гарпун", "Глиняная фигурка"], correct: 0, explanation: "В Ачисае были найдены каменные ножи и другие орудия труда." },
+        { category: "Каменный век", text: "Какой артефакт был найден в Усть-Нариме?", answers: ["Микролиты", "Кремнёвый скребок", "Костяной гарпун", "Глиняная фигурка"], correct: 0, explanation: "В Усть-Нариме были найдены микролиты - маленькие каменные орудия." },
+        { category: "Каменный век", text: "Какой артефакт был найден в Атасу?", answers: ["Зернотёрка", "Кремнёвый скребок", "Костяной гарпун", "Глиняная фигурка"], correct: 0, explanation: "В Атасу была найдена зернотёрка, свидетельствующая о собирательстве." },
+        { category: "Каменный век", text: "Какой артефакт был найден в Ботае?", answers: ["Керамический сосуд", "Кремнёвый скребок", "Костяной гарпун", "Глиняная фигурка"], correct: 0, explanation: "В Ботае была найдена керамика, датируемая неолитом." },
+        { category: "Каменный век", text: "Какой артефакт был найден в Виловатом?", answers: ["Костяной гарпун", "Кремнёвый скребок", "Керамический сосуд", "Глиняная фигурка"], correct: 0, explanation: "В Виловатом были найдены костяные гарпуны, используемые для охоты на рыбу." },
+        { category: "Каменный век", text: "Какой артефакт был найден в Шидерты?", answers: ["Охровое погребение", "Кремнёвый скребок", "Костяной гарпун", "Глиняная фигурка"], correct: 0, explanation: "В Шидерты было найдено охровое погребение - захоронение с охрой (красная земля)." },
+        { category: "Каменный век", text: "Какой артефакт был найден в Семиречье?", answers: ["Нуклеус левалуазский", "Кремнёвый скребок", "Костяной гарпун", "Глиняная фигурка"], correct: 0, explanation: "В Семиречье были найдены нуклеусы левалуазского типа - древние каменные орудия." },
+        { category: "Каменный век", text: "Какой артефакт был найден в Усть-Буконе?", answers: ["Кремнёвый наконечник стрелы", "Кремнёвый скребок", "Костяной гарпун", "Глиняная фигурка"], correct: 0, explanation: "В Усть-Буконе были найдены кремнёвые наконечники стрел." },
+        { category: "Каменный век", text: "Какой артефакт был найден в Карабасе?", answers: ["Костяная игла", "Кремнёвый скребок", "Костяной гарпун", "Глиняная фигурка"], correct: 0, explanation: "В Карабасе была найдена костяная игла, используемая для шитья." },
+        { category: "Каменный век", text: "Какой артефакт был найден в Мангышлаке?", answers: ["Кремнёвый резец", "Кремнёвый скребок", "Костяной гарпун", "Глиняная фигурка"], correct: 0, explanation: "В Мангышлаке были найдены кремнёвые резцы для гравировки." },
+        { category: "Каменный век", text: "Какой артефакт был найден в Баландах?", answers: ["Глиняная фигурка животного", "Кремнёвый скребок", "Костяной гарпун", "Керамический сосуд"], correct: 0, explanation: "В Баландах была найдена глиняная фигурка животного - древнее искусство." },
+        { category: "Каменный век", text: "Какой артефакт был найден в Арпаузене?", answers: ["Петроглифы", "Кремнёвый скребок", "Костяной гарпун", "Глиняная фигурка"], correct: 0, explanation: "В Арпаузене были найдены петроглифы - древние наскальные рисунки." },
+        { category: "Каменный век", text: "Какой артефакт был найден в Сузаке?", answers: ["Каменная наковальня-ретушёр", "Кремнёвый скребок", "Костяной гарпун", "Глиняная фигурка"], correct: 0, explanation: "В Сузаке была найдена каменная наковальня-ретушёр для обработки камня." },
+
+        { category: "Музеи", text: "Где находится Национальный музей Казахстана?", answers: ["Алматы", "Астана", "Туркестан", "Кызылорда"], correct: 1, explanation: "Национальный музей Казахстана находится в Астане (Нур-Султане)." },
+        { category: "Музеи", text: "В каком году был открыт Национальный музей Казахстана?", answers: ["1996", "1997", "1998", "1999"], correct: 1, explanation: "Национальный музей Казахстана был открыт в 1997 году." },
+        { category: "Музеи", text: "Какой артефакт является главной достопримечательностью Национального музея?", answers: ["Золотой человек", "Золотой олень", "Золотая маска", "Золотой меч"], correct: 0, explanation: "Золотой человек - главная и самая известная достопримечательность Национального музея." },
+        { category: "Музеи", text: "Сколько этажей в Национальном музее Казахстана?", answers: ["3", "4", "5", "6"], correct: 2, explanation: "Национальный музей Казахстана имеет 5 этажей с различными экспозициями." },
+        { category: "Музеи", text: "Какой музей находится в Туркестане?", answers: ["Мавзолей Ходжи Ахмеда Ясави", "Национальный музей", "Музей железной дороги", "Военный музей"], correct: 0, explanation: "Мавзолей Ходжи Ахмеда Ясави находится в Туркестане и является объектом ЮНЕСКО." },
+        { category: "Музеи", text: "В каком году был построен мавзолей Ходжи Ахмеда Ясави?", answers: ["1395", "1396", "1397", "1398"], correct: 1, explanation: "Мавзолей Ходжи Ахмеда Ясави был построен в 1396 году по приказу Тимура." },
+        { category: "Музеи", text: "Какой музей находится в городе Конаев?", answers: ["Музей ретро автомобилей", "Национальный музей", "Музей железной дороги", "Военный музей"], correct: 0, explanation: "Музей ретро автомобилей находится в городе Конаев." },
+        { category: "Музеи", text: "Какой музей посвящен истории железной дороги?", answers: ["Музей Казахстан Темир Жолы", "Национальный музей", "Музей ретро автомобилей", "Военный музей"], correct: 0, explanation: "Музей Казахстан Темир Жолы посвящен истории железной дороги Казахстана." },
+        { category: "Музеи", text: "Какой музей находится в Улытау?", answers: ["Историко-культурный музей Улытау", "Национальный музей", "Музей железной дороги", "Военный музей"], correct: 0, explanation: "Историко-культурный музей Улытау находится в священной горе Улытау." },
+        { category: "Музеи", text: "Какой музей посвящен истории пожарной охраны?", answers: ["Музей пожарных МЧС", "Национальный музей", "Музей железной дороги", "Военный музей"], correct: 0, explanation: "Музей пожарных МЧС посвящен истории пожарной охраны Казахстана." },
+        { category: "Музеи", text: "Какой музей находится в Астане?", answers: ["Третьяковская галерея", "Национальный музей", "Музей железной дороги", "Военный музей"], correct: 1, explanation: "Национальный музей находится в Астане и является главным музеем страны." },
+        { category: "Музеи", text: "Какой музей посвящен истории вооружённых сил?", answers: ["Военно-исторический музей", "Национальный музей", "Музей железной дороги", "Музей пожарных"], correct: 0, explanation: "Военно-исторический музей посвящен истории вооружённых сил Казахстана." },
+        { category: "Музеи", text: "Какой музей находится в древнем городище Бозок?", answers: ["Музей городища Бозок", "Национальный музей", "Музей железной дороги", "Военный музей"], correct: 0, explanation: "Музей городища Бозок находится в древнем городище Бозок." },
+        { category: "Музеи", text: "Какой музей находится в посёлке Еркиншилик?", answers: ["Музей и школа посёлка Еркиншилик", "Национальный музей", "Музей железной дороги", "Военный музей"], correct: 0, explanation: "Музей и школа посёлка Еркиншилик находится в посёлке Еркиншилик." },
+        { category: "Музеи", text: "Какой музей посвящен этнографии казахского народа?", answers: ["Этнографический дом", "Национальный музей", "Музей железной дороги", "Военный музей"], correct: 0, explanation: "Этнографический дом посвящен традициям и культуре казахского народа." },
+        { category: "Музеи", text: "Сколько залов в Национальном музее Казахстана?", answers: ["10", "15", "20", "25"], correct: 2, explanation: "Национальный музей Казахстана имеет более 20 залов с различными экспозициями." },
+        { category: "Музеи", text: "Какой зал Национального музея самый известный?", answers: ["Золотой зал", "Зал саков", "Зал истории", "Зал культуры"], correct: 0, explanation: "Золотой зал - самый известный и посещаемый зал Национального музея." },
+        { category: "Музеи", text: "Какой артефакт хранится в Золотом зале?", answers: ["Золотой человек", "Золотой олень", "Золотая маска", "Золотые украшения"], correct: 3, explanation: "В Золотом зале хранятся все золотые артефакты, включая Золотого человека." },
+        { category: "Музеи", text: "Какой музей является объектом Всемирного наследия ЮНЕСКО?", answers: ["Мавзолей Ходжи Ахмеда Ясави", "Национальный музей", "Музей железной дороги", "Военный музей"], correct: 0, explanation: "Мавзолей Ходжи Ахмеда Ясави включён в список Всемирного наследия ЮНЕСКО." },
+        { category: "Музеи", text: "Какой музей находится в Алматы?", answers: ["Национальный музей", "Музей железной дороги", "Музей ретро автомобилей", "Военный музей"], correct: 0, explanation: "Первый Национальный музей находился в Алматы, теперь главный музей в Астане." },
+
+        { category: "Экспонаты", text: "Какой артефакт изображает летящего оленя?", answers: ["Золотой олень", "Золотой человек", "Золотая маска", "Золотое зеркало"], correct: 0, explanation: "Золотой олень - символ полёта и свободы, найден в Иссыкском кургане." },
+        { category: "Экспонаты", text: "Какой артефакт был найден в Иссыкском кургане?", answers: ["Золотой человек", "Золотой олень", "Золотая маска", "Золотые украшения"], correct: 0, explanation: "Золотой человек - главный артефакт Иссыкского кургана, найденный в 1970 году." },
+        { category: "Экспонаты", text: "Какой артефакт изображает акинак?", answers: ["Сакский меч", "Золотой человек", "Золотой олень", "Золотая маска"], correct: 0, explanation: "Акинак - короткий сакский меч, характерное оружие саков." },
+        { category: "Экспонаты", text: "Какой артефакт был найден в Бесшатыре?", answers: ["Золотые нашивки конского убора", "Золотой человек", "Золотой олень", "Золотая маска"], correct: 0, explanation: "В Бесшатыре были найдены золотые нашивки конского убора и другие украшения." },
+        { category: "Экспонаты", text: "Какой артефакт изображает бронзовый котёл саков?", answers: ["Ритуальный котёл на конических ногах", "Бронзовый кинжал", "Золотые украшения", "Керамический сосуд"], correct: 0, explanation: "Ритуальные котлы на конических ногах использовались саками в религиозных обрядах." },
+        { category: "Экспонаты", text: "Какой артефакт изображает каменные балбалы?", answers: ["Каменные антропоморфные стелы", "Каменный топор", "Каменный нож", "Каменная наковальня"], correct: 0, explanation: "Балбалы - каменные антропоморфные стелы, устанавливавшиеся на сакских захоронениях." },
+        { category: "Экспонаты", text: "Какой артефакт был найден в Зимовниковском кладе?", answers: ["Золотые серьги", "Золотой человек", "Золотой олень", "Золотая маска"], correct: 0, explanation: "В Зимовниковском кладе были найдены золотые серьги и другие украшения." },
+        { category: "Экспонаты", text: "Какой артефакт изображает бронзовое зеркало с оленями?", answers: ["Бронзовый диск с оленями", "Золотой человек", "Золотой олень", "Золотая маска"], correct: 0, explanation: "Бронзовые диски с изображением оленей использовались как зеркала в сакском обществе." },
+        { category: "Экспонаты", text: "Какой артефакт изображает роговые псалии?", answers: ["Роговые псалии с зооморфными навершиями", "Золотой человек", "Золотой олень", "Золотая маска"], correct: 0, explanation: "Роговые псалии - части конской сбруи, украшенные зооморфными навершиями." },
+        { category: "Экспонаты", text: "Какой артефакт был найден в Шиликты?", answers: ["Золотая гривна", "Золотой человек", "Золотой олень", "Золотая маска"], correct: 0, explanation: "В Шиликты была найдена золотая гривна - украшение для шеи." },
+        { category: "Экспонаты", text: "Какой артефакт изображает конскую маску?", answers: ["Конская маска с золотыми бляшками", "Золотой человек", "Золотой олень", "Золотая маска"], correct: 0, explanation: "Конские маски с золотыми бляшками защищали лошадей и украшали их." },
+        { category: "Экспонаты", text: "Какой артефакт был найден в Иссыкском кургане?", answers: ["Золотые изделия парадного костюма", "Золотой олень", "Золотая маска", "Золотое зеркало"], correct: 0, explanation: "В Иссыкском кургане были найдены золотые изделия парадного костюма сакского царя." },
+        { category: "Экспонаты", text: "Какой артефакт изображает сакский лук?", answers: ["Рефлекторный составной лук", "Золотой человек", "Золотой олень", "Золотая маска"], correct: 0, explanation: "Рефлекторный составной лук был основным оружием саков." },
+        { category: "Экспонаты", text: "Какой артефакт изображает бронзовые наконечники стрел?", answers: ["Трёхлопастные втульчатые наконечники", "Золотой человек", "Золотой олень", "Золотая маска"], correct: 0, explanation: "Трёхлопастные втульчатые наконечники были характерны для сакских стрел." },
+        { category: "Экспонаты", text: "Какой артефакт был найден в Аральтобе?", answers: ["Золотые нагрудные украшения", "Золотой человек", "Золотой олень", "Золотая маска"], correct: 0, explanation: "В Аральтобе были найдены золотые нагрудные украшения и другие предметы." },
+    ];
+
+    let currentMode = 'mixed';
+    let selectedCategories = [];
+    let currentQuestionIndex = 0;
+    let selectedQuestions = [];
+    let userAnswers = [];
+    let questionDetails = [];
+    let score = 0;
+    let testActive = false;
+
+    function selectMode(mode) {
+        currentMode = mode;
+        document.querySelectorAll('.mode-button').forEach(btn => btn.classList.remove('selected'));
+        event.target.closest('.mode-button').classList.add('selected');
+        
+        const categorySection = document.getElementById('categorySelection');
+        if (mode === 'category') {
+            categorySection.classList.add('active');
+        } else {
+            categorySection.classList.remove('active');
+            selectedCategories = [];
+        }
+    }
+
+    function toggleCategory(category) {
+        const btn = event.target;
+        if (selectedCategories.includes(category)) {
+            selectedCategories = selectedCategories.filter(c => c !== category);
+            btn.classList.remove('selected');
+        } else {
+            selectedCategories.push(category);
+            btn.classList.add('selected');
+        }
+    }
+
+    function shuffleArray(arr) {
+        return arr.sort(() => Math.random() - 0.5);
+    }
+
+    function getRandomQuestions(count) {
+        let filtered = questions;
+        
+        if (currentMode === 'category' && selectedCategories.length > 0) {
+            filtered = questions.filter(q => selectedCategories.includes(q.category));
+        }
+        
+        const shuffled = shuffleArray([...filtered]);
+        return shuffled.slice(0, Math.min(count, shuffled.length));
+    }
+
+    function startQuiz() {
+        if (currentMode === 'category' && selectedCategories.length === 0) {
+            alert('Пожалуйста, выберите хотя бы одну категорию');
+            return;
+        }
+
+        const questionCount = Math.floor(Math.random() * 11) + 10;
+        selectedQuestions = getRandomQuestions(questionCount);
+        userAnswers = new Array(questionCount).fill(-1);
+        questionDetails = [];
+        score = 0;
+        currentQuestionIndex = 0;
+        testActive = true;
+
+        document.getElementById('startScreen').style.display = 'none';
+        document.getElementById('quizScreen').classList.add('active');
+        document.getElementById('headerScore').style.display = 'block';
+        document.getElementById('totalQuestions').innerText = questionCount;
+
+        displayQuestion();
+    }
+
+    function displayQuestion() {
+        const question = selectedQuestions[currentQuestionIndex];
+        const totalQuestions = selectedQuestions.length;
+
+        document.getElementById('currentQuestion').innerText = currentQuestionIndex + 1;
+        document.getElementById('questionCategory').innerText = question.category;
+        document.getElementById('questionText').innerText = question.text;
+
+        const answersGrid = document.getElementById('answersGrid');
+        answersGrid.innerHTML = '';
+
+        question.answers.forEach((answer, index) => {
+            const btn = document.createElement('button');
+            btn.className = 'answer-button';
+            btn.innerText = answer;
+            btn.onclick = () => selectAnswer(index);
+
+            if (userAnswers[currentQuestionIndex] === index) {
+                btn.classList.add('selected');
+            }
+
+            answersGrid.appendChild(btn);
+        });
+
+        const progress = ((currentQuestionIndex + 1) / totalQuestions) * 100;
+        document.getElementById('progressFill').style.width = progress + '%';
+        document.getElementById('progressPercent').innerText = Math.round(progress) + '%';
+
+        const nextBtn = document.getElementById('nextButton');
+        nextBtn.disabled = userAnswers[currentQuestionIndex] === -1;
+    }
+
+    function selectAnswer(index) {
+        userAnswers[currentQuestionIndex] = index;
+        displayQuestion();
+    }
+
+    function nextQuestion() {
+        const question = selectedQuestions[currentQuestionIndex];
+        const selectedIndex = userAnswers[currentQuestionIndex];
+        const isCorrect = selectedIndex === question.correct;
+
+        questionDetails.push({
+            question: question.text,
+            category: question.category,
+            selectedAnswer: question.answers[selectedIndex],
+            correctAnswer: question.answers[question.correct],
+            isCorrect: isCorrect,
+            explanation: question.explanation,
+            allAnswers: question.answers
+        });
+
+        if (isCorrect) {
+            score++;
+        }
+
+        currentQuestionIndex++;
+
+        if (currentQuestionIndex < selectedQuestions.length) {
+            displayQuestion();
+        } else {
+            showResults();
+        }
+    }
+
+    function showResults() {
+        testActive = false;
+        document.getElementById('quizScreen').classList.remove('active');
+        document.getElementById('resultsScreen').classList.add('active');
+        document.getElementById('headerScore').style.display = 'none';
+
+        const totalQuestions = selectedQuestions.length;
+        const percentage = Math.round((score / totalQuestions) * 100);
+        const finalScore = Math.round((score / totalQuestions) * 100);
+
+        document.getElementById('finalScore').innerText = finalScore;
+        document.getElementById('correctAnswers').innerText = score;
+        document.getElementById('totalAnswered').innerText = totalQuestions;
+        document.getElementById('percentCorrect').innerText = percentage;
+
+        let status = '';
+        let message = '';
+
+        if (percentage >= 90) {
+            status = '🏆 Отлично!';
+            message = 'Вы показали отличные знания по истории Казахстана! Продолжайте в том же духе!';
+        } else if (percentage >= 70) {
+            status = '✅ Хорошо';
+            message = 'Вы хорошо знаете историю Казахстана. Рекомендуем повторить некоторые темы.';
+        } else if (percentage >= 50) {
+            status = '⚠️ Удовлетворительно';
+            message = 'Вы знаете основные факты, но есть пробелы. Изучите материал подробнее.';
+        } else {
+            status = '❌ Нужно улучшить';
+            message = 'Рекомендуем пересмотреть материал по истории Казахстана.';
+        }
+
+        document.getElementById('resultStatus').innerText = status;
+        document.getElementById('resultMessage').innerText = message;
+    }
+
+    function showAnalysis() {
+        document.getElementById('resultsScreen').classList.remove('active');
+        document.getElementById('analysisScreen').classList.add('active');
+
+        const errorsList = document.getElementById('errorsList');
+        errorsList.innerHTML = '';
+
+        questionDetails.forEach((detail, index) => {
+            const errorDiv = document.createElement('div');
+            errorDiv.className = `error-item ${detail.isCorrect ? 'correct' : ''}`;
+
+            let content = `
+                <div class="error-category">${detail.category}</div>
+                <div class="error-question">Вопрос ${index + 1}: ${detail.question}</div>
+                <div class="error-details">
+                    <div class="error-answer">
+                        <div class="error-label">Ваш ответ:</div>
+                        <div>${detail.selectedAnswer} ${detail.isCorrect ? '✅' : '❌'}</div>
+                    </div>
+                    ${!detail.isCorrect ? `
+                        <div class="error-answer correct">
+                            <div class="error-label">Правильный ответ:</div>
+                            <div>${detail.correctAnswer}</div>
+                        </div>
+                    ` : ''}
+                    <div style="margin-top: 12px; padding: 12px; background: #f9f9f9; border-radius: 6px;">
+                        <div style="font-weight: bold; margin-bottom: 8px;">📖 Объяснение:</div>
+                        <div>${detail.explanation}</div>
+                    </div>
+                </div>
+            `;
+
+            errorDiv.innerHTML = content;
+            errorsList.appendChild(errorDiv);
+        });
+    }
+
+    function backToResults() {
+        document.getElementById('analysisScreen').classList.remove('active');
+        document.getElementById('resultsScreen').classList.add('active');
+    }
+
+    function restartQuiz() {
+        document.getElementById('startScreen').style.display = 'block';
+        document.getElementById('quizScreen').classList.remove('active');
+        document.getElementById('resultsScreen').classList.remove('active');
+        document.getElementById('analysisScreen').classList.remove('active');
+        document.getElementById('headerScore').style.display = 'none';
+        
+        currentQuestionIndex = 0;
+        selectedQuestions = [];
+        userAnswers = [];
+        questionDetails = [];
+        score = 0;
+        selectedCategories = [];
+        currentMode = 'mixed';
+        
+        document.querySelectorAll('.mode-button').forEach(btn => btn.classList.remove('selected'));
+        document.querySelector('.mode-button').classList.add('selected');
+        document.getElementById('categorySelection').classList.remove('active');
+        document.querySelectorAll('.category-button').forEach(btn => btn.classList.remove('selected'));
+    }
+
+    async function saveResult() {
+        const saveBtn = document.getElementById('saveButton');
+        saveBtn.disabled = true;
+        saveBtn.innerText = '💾 Сохранение...';
+
+        try {
+            const totalQuestions = selectedQuestions.length;
+            const percentage = Math.round((score / totalQuestions) * 100);
+
+            const response = await fetch('/api/quiz-results', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify({
+                    score: score,
+                    totalQuestions: totalQuestions,
+                    percentage: percentage,
+                    timestamp: new Date().toISOString()
+                })
+            });
+</script>
+</body>
+</html>
